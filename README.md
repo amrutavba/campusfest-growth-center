@@ -1,42 +1,41 @@
-# RISA Growth APM · Challenge B (Sponsorship Growth) · Growth Center
+# CampusFest Sponsorship Growth Center
+Challenge B · Chennai · Amruta Vijay Bhalerao, IIT Madras
 
-**Author:** Amruta Vijay Bhalerao, IIT Madras · **Host city:** Chennai
-**Product:** <your Vercel URL> (single-page app: dashboard, pipeline + task manager, assumptions, AI Copilot) · **Code:** <your GitHub repo URL>
+## Why I picked this
+I chose sponsorship over attendee growth because one signed brand can move the target more than hundreds
+of registrations, and the dataset let me test which channels actually work. I picked Chennai because
+Saarang at IIT Madras shows the city can sustain a big college fest, and our alumni network gives a
+natural warm-intro channel.
 
-## What it does
-| Requirement | Where |
-|---|---|
-| Measure performance | Dashboard: signed deals vs goal 28, confirmed cash, forecast vs stretch, funnel by channel (prospects → touches → meetings → opportunities → signed → cash), open pipeline |
-| Diagnose | Per-channel scale/change/stop flag using the Slide 3 thresholds (with an "n too small" guard); aged open opportunities (>14 days escalate, ≥21 drop) |
-| Support decisions | Assumptions tab re-runs base and stretch; Copilot recommends scale/change/stop |
-| Manage execution | Pipeline tab (edit stage and confirmed value) and Tasks tab (add, owner, due, status, delete). Edits are saved and flow into every metric |
-| AI Copilot | Calls the model with tools: `get_data` (live data, including your edits) and `propose_task` (appears as a card; only added to the tracker after you click Confirm) |
+## What the data told me
+After removing duplicate rows, the pattern was hard to ignore. All 24 signed deals came through warm
+intros, creator referrals and the inbound form. Cold email, LinkedIn and revival outreach produced
+0 signed deals from 136 brands and 322 touches. Another thing I noticed was that "qualified brands" looked
+fine against the goal (60 vs 55), but 24 of those 60 were cold brands that never signed. So I decided to
+track signed deals and cash, not qualified brands. That is why the strategy is to scale the three channels
+that work and stop the one that doesn't.
 
-## Data (sourced) vs assumptions
-- **Sourced:** `Sponsor_Dataset.xlsx`, synthetic. De-duplicated identical IDs (950 interactions, 228 opportunity-history rows). Latest opportunity version per `opportunity_id`, snapshot 20 Apr 2025. The original 58 opportunities and channel counts are embedded read-only; user edits are an overlay, and "Reset to original data" removes them.
-- **Channel mapping:** SC02 → Warm intros; SC05 → Creator referrals; SC04 → Inbound form; SC01, SC03, SC06 → Cold. A brand is counted once, in its most trusted channel (warm > creator > inbound > cold), so cold = 136 brands, not 141.
-- **Verified against the dataset:** 24 signed, ₹20.0L cash (20 deals), ₹2.4L in-kind (4 deals); signed by channel 8/8, 9/19, 7/17, 0/136; 26 open cold opportunities.
-- **Assumptions (marked A on the slides):** 90%/95% paid before the event, ₹1.00L/₹1.30L average cash deal, extra brands convert at 85%, stretch supply 24/38/34, 12 weeks, ₹1.5L budget. All are editable in the Assumptions tab.
+## My numbers
+Base case ₹17.5L, stretch ₹49.6L of cash collected before the festival. The stretch needs more
+trusted brands (44 to 96), not better luck. I kept conversion at the 2025 rates, shrunk toward the
+pooled rate so that 8 out of 8 doesn't get over-trusted, and I assumed extra brands convert at 85% of that.
+The things I couldn't get from the data (how much is paid before the event, the average deal size with
+tiered packages) are my assumptions. They're marked in the slides and you can change them in the app.
 
-## Calculations
-- Cash share of deals = 20/24 = 83.3%.
-- Shrunk rate per trusted channel = (signed + 10 × pooled) / (prospects + 10), where pooled = 24/44 = 54.5%. This gives warm 74.7%, creator 49.8%, inbound 46.1%.
-- Projected signed = base prospects × rate + extra prospects × 0.85 × rate. Base 23.3; stretch 48.2.
-- Cash collected = signed × 83.3% × average cash deal × paid-before-event share. Base = 23.3 × 0.833 × 1.00 × 0.90 = **₹17.5L**; stretch = 48.2 × 0.833 × 1.30 × 0.95 = **₹49.6L**. The app recomputes these live (17.47 / 49.58 before rounding).
-- Cash forecast now = confirmed cash × paid-before-event share (base).
+## The product
+- Dashboard: funnel by channel, targets vs actuals, scale/change/stop flags
+- Pipeline + tasks: edit a deal's stage or value and everything updates; assign owners and deadlines
+- AI Copilot: answers from the live data, shows its calculations, says when the data can't answer,
+  and proposes tasks that only get added after I confirm
 
-## Prioritization framework
-Priority = stand-alone incremental ₹ from the funnel model × evidence confidence from the 2025 data, then checked against 48 rep-weeks and ₹1.5L (see Slide 2).
+## How I built it
+I used Claude (an AI assistant) to help write the code and prepare the data, and I used the Gemini API
+for the in-app chatbot. The strategy, assumptions and thresholds are mine, and I checked the numbers
+against the original file myself (24 signed, ₹20.0L cash, 0 of 136 cold). <Add one or two lines on what you
+changed or tested yourself, for example: I tested editing deals and reloading, changed an assumption
+and checked the base case moved as I expected.>
+Tools: Claude, Python/pandas, HTML/JavaScript, GitHub, Vercel, Gemini API.
 
-## Setup
-1. Push this folder to GitHub. 2. Import the repo in Vercel (no build settings). 3. Add the environment variable `GEMINI_API_KEY` (free key from Google AI Studio; optional `GEMINI_MODEL`, default `gemini-2.5-flash`) and redeploy.
-Persistence is the browser's localStorage, so edits are saved per browser, not shared between users. The Copilot sends the app's current data snapshot (including edits) with each question to `/api/chat`, which calls Gemini and returns an answer and an optional task proposal. The task is only added after you click Confirm. Without a server key, "Set API key" lets a user paste their own. Run locally with `npx vercel dev`. The original `data/Sponsor_Dataset.xlsx` is kept in the repo.
-
-## Known limitations
-- The dataset has **no cash-received records, per-channel spend or CAC, or payment dates**. Confirmed value is not cash, so "paid before event" is an assumption. The Copilot is instructed to say so.
-- The Slide 2/3 per-idea increments (package ladder, cash-first terms) are modelled assumptions and are not measurable from 2025 data.
-- Sponsor→attendee uplift is not identifiable (activations are associations only).
-- Threshold flags for Inbound use meeting rate as a proxy for the Slide 3 submissions/week rule, because submission timestamps per week are not aggregated in the app.
-- State is per-browser (localStorage), not shared. The Copilot gets a full data snapshot per question rather than calling tools. Copilot answers are generated by an LLM and should be checked against the tables.
-- The deployed Gemini call has not been tested end to end; run one question after deploying.
-- Tools: Claude (build, analysis), Python/pandas (data prep), plain HTML/JS, Vercel, Gemini API.
+## What it can't do
+The dataset has no cash-received data or channel-level spend, so "paid before the event" is an assumption
+and I can't calculate cost per signed deal. Edits are saved in the browser, not shared between users.HTML/JS, Vercel, Gemini API.

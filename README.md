@@ -1,6 +1,8 @@
 # CampusFest Sponsorship Growth Center
 Challenge B · Chennai · Amruta Vijay Bhalerao, IIT Madras
 
+## Link to Dashboard https://campusfest-growth-center-psi-eight.vercel.app/
+
 ## Why I picked this
 I chose sponsorship over attendee growth because one signed brand can move the target more than hundreds
 of registrations, and the dataset let me test which channels actually work. I picked Chennai because
